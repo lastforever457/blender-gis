@@ -84,23 +84,47 @@ def sanitize_gdf_for_geojson(gdf: gpd.GeoDataFrame, keep_columns: list[str]) -> 
     return out
 
 
-def fetch_layer(lat: float, lon: float, dist_m: float, tags: dict[str, Any], name: str) -> gpd.GeoDataFrame:
-    print(f"[OSM] Fetching layer '{name}' (dist={dist_m:.1f} m)...")
-    try:
-        gdf = ox.features_from_point((lat, lon), tags=tags, dist=dist_m)
-    except Exception as exc:
-        print(f"  -> No features or fetch warning for '{name}': {exc}")
-        return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326")
+DEFAULT_OVERPASS_MIRRORS = [
+    "https://maps.mail.ru/osm/tools/overpass/api",
+    "https://overpass.kumi.systems/api",
+    "https://lz4.overpass-api.de/api",
+    "https://overpass-api.de/api",
+]
 
-    if gdf.empty:
-        print(f"  -> 0 features found for '{name}'.")
-        return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326")
 
-    gdf = gdf.reset_index()
-    if gdf.crs is None:
-        gdf = gdf.set_crs("EPSG:4326")
-    print(f"  -> Retrieved {len(gdf)} raw features for '{name}'.")
-    return gdf
+def fetch_layer(
+    lat: float,
+    lon: float,
+    dist_m: float,
+    tags: dict[str, Any],
+    name: str,
+    mirrors: list[str],
+) -> gpd.GeoDataFrame:
+    print(f"[OSM] Fetching layer '{name}' (dist={dist_m:.1f} m)...", flush=True)
+    last_exc: Exception | None = None
+    for url in mirrors:
+        ox.settings.overpass_url = url
+        try:
+            gdf = ox.features_from_point((lat, lon), tags=tags, dist=dist_m)
+            if gdf.empty:
+                print(f"  -> 0 features found for '{name}' (via {url}).", flush=True)
+                return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326")
+            gdf = gdf.reset_index()
+            if gdf.crs is None:
+                gdf = gdf.set_crs("EPSG:4326")
+            print(f"  -> Retrieved {len(gdf)} raw features for '{name}' (via {url}).", flush=True)
+            return gdf
+        except Exception as exc:
+            msg = str(exc)
+            # osmnx raises InsufficientResponseError when 0 features exist in AOI (not a network error)
+            if "InsufficientResponseError" in type(exc).__name__ or "No matching features" in msg:
+                print(f"  -> 0 features found for '{name}' (via {url}).", flush=True)
+                return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326")
+            last_exc = exc
+            print(f"  -> Mirror {url} failed for '{name}': {exc}", flush=True)
+
+    print(f"  -> All mirrors failed for '{name}'. Last error: {last_exc}", flush=True)
+    return gpd.GeoDataFrame(geometry=[], crs="EPSG:4326")
 
 
 def project_center_and_clip(
@@ -321,9 +345,8 @@ def main() -> None:
 
     ox.settings.use_cache = True
     ox.settings.log_console = False
-    ox.settings.requests_timeout = 30
-    if args.overpass_url:
-        ox.settings.overpass_url = args.overpass_url
+    ox.settings.requests_timeout = 90
+    mirrors = [args.overpass_url] if args.overpass_url else DEFAULT_OVERPASS_MIRRORS
 
     layers_spec = {
         "buildings": {"building": True},
@@ -340,7 +363,7 @@ def main() -> None:
 
     raw_layers: dict[str, gpd.GeoDataFrame] = {}
     for name, tags in layers_spec.items():
-        gdf = fetch_layer(lat, lon, fetch_dist, tags, name)
+        gdf = fetch_layer(lat, lon, fetch_dist, tags, name, mirrors)
         raw_layers[name] = gdf
         if not gdf.empty:
             raw_keep = [c for c in gdf.columns if c != "geometry"][:12]

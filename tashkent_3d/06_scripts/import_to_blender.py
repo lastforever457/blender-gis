@@ -21,7 +21,26 @@ import bmesh
 import bpy
 
 
-SCRIPT_DIR = Path(__file__).resolve().parent
+def resolve_script_dir() -> Path:
+    if "__file__" in globals():
+        p = Path(__file__).resolve()
+        if p.exists() and (p.parent.parent / "02_processed").exists():
+            return p.parent
+
+    for text in bpy.data.texts:
+        if text.filepath:
+            p = Path(bpy.path.abspath(text.filepath)).resolve()
+            if p.exists() and (p.parent.parent / "02_processed").exists():
+                return p.parent
+
+    cwd_scripts = Path.cwd() / "tashkent_3d" / "06_scripts"
+    if cwd_scripts.exists():
+        return cwd_scripts
+
+    return Path(__file__).resolve().parent
+
+
+SCRIPT_DIR = resolve_script_dir()
 PROJECT_ROOT = SCRIPT_DIR.parent
 PROCESSED_DIR = PROJECT_ROOT / "02_processed"
 SCENES_DIR = PROJECT_ROOT / "07_scenes"
@@ -344,8 +363,16 @@ def main() -> None:
     argv = sys.argv[sys.argv.index("--") + 1 :] if "--" in sys.argv else []
     do_export_glb = "--export-glb" in argv
 
+    print(f"[INFO] PROJECT_ROOT = {PROJECT_ROOT}")
+    print(f"[INFO] PROCESSED_DIR = {PROCESSED_DIR}")
+    origin_path = PROCESSED_DIR / "scene_origin.json"
+    if not origin_path.exists():
+        raise FileNotFoundError(
+            f"Missing {origin_path}. Run fetch_osm.py first so 02_processed/ contains GeoJSON files."
+        )
+
     cfg = load_json(CONFIG_PATH)
-    origin_meta = load_json(PROCESSED_DIR / "scene_origin.json")
+    origin_meta = load_json(origin_path)
     radius_m = float(origin_meta.get("radius_m", cfg.get("radius_m", 50.0)))
     extent = radius_m * 2.0
 

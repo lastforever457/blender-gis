@@ -1,0 +1,53 @@
+{
+  "project_name": "tashkent_amir_temur_square",
+  "center_name": "Amir Temur Square (Amir Temur xiyoboni)",
+  "center_wgs84": {
+    "lat": 41.311081,
+    "lon": 69.279737
+  },
+  "target_crs": "EPSG:32642",
+  "origin_utm": {
+    "x0": 523415.3618,
+    "y0": 4573328.674
+  },
+  "radius_m": 50.0,
+  "aoi_shape": "square",
+  "bbox_wgs84": {
+    "south": 41.3106321,
+    "west": 69.2791377,
+    "north": 41.3115299,
+    "east": 69.2803363
+  },
+  "local_bounds_m": {
+    "min_x": -50.0,
+    "min_y": -50.0,
+    "max_x": 50.0,
+    "max_y": 50.0
+  },
+  "counts": {
+    "buildings": 0,
+    "road_lines": 0,
+    "road_polygons": 0,
+    "landuse_parks": 0,
+    "water": 0,
+    "props": 0
+  },
+  "tileset_root_transform_enu_to_ecef": [
+    -0.9353189638104609,
+    0.35380564712356677,
+    0.0,
+    0.0,
+    -0.23356371885943597,
+    -0.6174479612843189,
+    0.7511364751750434,
+    0.0,
+    0.2657563266774212,
+    0.7025521896409636,
+    0.6601469500509802,
+    0.0,
+    1697508.1990121244,
+    4487524.782794869,
+    4188435.02025853,
+    1.0
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "project_name": "tashkent_amir_temur_square",
+  "target_format": "glb_tileset",
+  "center": {
+    "name": "Amir Temur Square (Amir Temur xiyoboni)",
+    "lat": 41.311081,
+    "lon": 69.279737
+  },
+  "radius_m": 50.0,
+  "crs": {
+    "source": "EPSG:4326",
+    "target": "EPSG:32642"
+  },
+  "defaults": {
+    "floor_height_m": 3.2,
+    "default_building_levels": 2,
+    "road_widths_m": {
+      "motorway": 14.0,
+      "trunk": 14.0,
+      "primary": 12.0,
+      "secondary": 10.0,
+      "tertiary": 8.0,
+      "residential": 6.0,
+      "service": 4.0,
+      "pedestrian": 4.0,
+      "footway": 2.5,
+      "path": 2.0,
+      "cycleway": 2.0,
+      "steps": 2.5,
+      "default": 3.0
+    },
+    "curb_height_m": 0.18
+  },
+  "blender": {
+    "clip_start_m": 0.5,
+    "clip_end_m": 5000.0,
+    "satellite_z_m": -0.05
+  },
+  "tileset": {
+    "geometric_error": 16.0,
+    "y_up": true,
+    "draco_compression": true
+  }
+}

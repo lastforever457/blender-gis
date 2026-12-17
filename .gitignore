@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.blend1
+*.blend2
+tashkent_3d/01_raw_data/*.tif
+tashkent_3d/01_raw_data/*.tiff
+tashkent_3d/04_textures_pbr/*
+!tashkent_3d/04_textures_pbr/.gitkeep
+tashkent_3d/08_exports/*.glb
+tashkent_3d/08_exports/*.gltf
